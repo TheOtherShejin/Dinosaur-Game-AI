@@ -8,8 +8,7 @@ void Dinosaur::Jump() {
 void Dinosaur::Duck() {
 	isDucking = true;
 	aabb = AABB(x+14, y+21, 39, 19);
-	// 1126, 23, 39, 19
-}	// 1185, 23, 39, 19
+}
 
 Dinosaur::Dinosaur() {
 	x = DINO_X;
@@ -36,18 +35,6 @@ void Dinosaur::Restart() {
 	y = DINO_Y;
 	yVel = 0;
 }
-void Dinosaur::Update(double dt) {
-	if (onGround) return;
-	double g = isDucking ? 4 * gravity : gravity;
-	y += yVel * dt + 0.5 * g * dt * dt;
-	yVel += gravity * dt;
-
-	if (y >= DINO_Y && !onGround) {
-		y = DINO_Y;
-		onGround = true;
-		sprite.currentBbox = 0;
-	}
-}
 void Dinosaur::Input(Action action) {
 	if (!isAlive) return;
 	isDucking = false;
@@ -60,7 +47,19 @@ void Dinosaur::Input(Action action) {
 		break;
 	}
 }
-void Dinosaur::Draw(sf::RenderWindow& window) {
+void Dinosaur::Update(double dt) {
+	if (onGround) return;
+	double g = isDucking ? 4 * gravity : gravity;
+	y += yVel * dt + 0.5 * g * dt * dt;
+	yVel += gravity * dt;
+
+	if (y >= DINO_Y && !onGround) {
+		y = DINO_Y;
+		onGround = true;
+		sprite.currentBbox = 0;
+	}
+}
+void Dinosaur::UpdateSprite() {
 	if (!isAlive) sprite.bboxes = deadBbox;
 	else {
 		if (isDucking) sprite.bboxes = duckBbox;
@@ -74,5 +73,4 @@ void Dinosaur::Draw(sf::RenderWindow& window) {
 	aabb = AABB(x + 6, y + 1, 31, 41);
 	sprite.Tick();
 	sprite.SetPosition(x, y);
-	sprite.Draw(window);
 }

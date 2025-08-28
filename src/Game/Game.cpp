@@ -39,8 +39,8 @@ void Game::Restart() {
 	score = 0;
 	bird.x = -bird.sprite.GetGlobalBounds().width;
 	bird.y = GROUND_Y - 100;
-	objects.clear();
-	CreateObstacle(&objects);
+	cactus.clear();
+	CreateObstacle(&cactus);
 }
 
 void Game::Input(sf::Event& event) {
@@ -59,43 +59,35 @@ void Game::Update(double dt) {
 		highScore = fmax(highScore, score);
 		return;
 	}
-	
-	// Update each objects
-	for (auto& object : objects)
-		object.Update(dt);
-	bird.Update(dt);
-	dino.Update(dt);
 
-	// Check if objects collide with dino
-	for (auto& object : objects) {
-		if (dino.aabb.Intersects(object.aabb)) {
-			dino.isAlive = false;
-			break;
-		}
-	}
-	if (dino.aabb.Intersects(bird.aabb)) dino.isAlive = false;
+	UpdatePosition(dt);
+	HandleCollision();
 
 	// Delete objects that leave the viewport
-	if (objects.size() > 0) {
-		if (objects[0].x < -objects[0].aabb.width) {
-			objects.erase(objects.begin());
+	if (cactus.size() > 0) {
+		if (cactus[0].x < -cactus[0].aabb.width) {
+			cactus.erase(cactus.begin());
 		}
 	}
 
-	// Spawn Timer
-	spawnTimer++;
-	if (spawnTimer >= spawnTime) {
-		if (Random::UniformInt(1, 10) == 1 && bird.x < -100) {
-			bird.x = V_WIDTH;
-			bird.y = DINO_Y + DINO_HEIGHT;
-			int gamble = Random::UniformInt(0, 2);
-			if (gamble == 0) bird.y -= 90;
-			else if (gamble == 1) bird.y -= 40;
-			else if (gamble == 2) bird.y -= 65;
-		}
-		else CreateObstacle(&objects);
-		spawnTimer = 0;
-	}
+	SpawnObstacle();
+
+	// Gain Score
+	score += 10 * dt;
+
+	speed += ACCELERATION_X * dt;
+	Cactus::speed = speed;
+	Bird::speed = 1.1*speed;
+	if (spawnTime > FINAL_SPAWN_TIME) spawnTime += Random::UniformDouble(-6.0, 2.0) * dt;
+	else spawnTime = FINAL_SPAWN_TIME + Random::UniformDouble(-10.0, 10.0);
+}
+
+void Game::UpdatePosition(double dt) {
+	// Update each objects
+	for (auto& cacti : cactus)
+		cacti.Update(dt);
+	bird.Update(dt);
+	dino.Update(dt);
 
 	// Move Ground
 	for (auto& ground : grounds) {
@@ -111,40 +103,65 @@ void Game::Update(double dt) {
 		double y = cloud.GetPosition().y;
 		cloud.SetPosition(x, y);
 		if (x <= -46) {
-			double newX = Random::UniformDouble(V_WIDTH, 3*V_WIDTH);
+			double newX = Random::UniformDouble(V_WIDTH, 3 * V_WIDTH);
 			double newY = Random::UniformDouble(10, GROUND_Y - 20);
 			cloud.SetPosition(newX, newY);
 		}
 	}
-
-	// Gain Score
-	score += 10 * dt;
-
-	speed += ACCELERATION_X * dt;
-	Cactus::speed = speed;
-	Bird::speed = 1.1*speed;
-	if (spawnTime > FINAL_SPAWN_TIME) spawnTime += Random::UniformDouble(-6.0, 2.0) * dt;
-	else spawnTime = FINAL_SPAWN_TIME + Random::UniformDouble(-10.0, 10.0);
+}
+void Game::HandleCollision() {
+	// Check if obstacles collide with dino
+	for (auto& cacti : cactus) {
+		if (dino.aabb.Intersects(cacti.aabb)) {
+			dino.isAlive = false;
+			break;
+		}
+	}
+	if (dino.aabb.Intersects(bird.aabb)) dino.isAlive = false;
+}
+void Game::SpawnObstacle() {
+	// Spawn Timer
+	spawnTimer++;
+	if (spawnTimer >= spawnTime) {
+		if (Random::UniformInt(1, 10) == 1 && bird.x < -100) {
+			bird.x = V_WIDTH;
+			bird.y = DINO_Y + DINO_HEIGHT;
+			int gamble = Random::UniformInt(0, 2);
+			if (gamble == 0) bird.y -= 90;
+			else if (gamble == 1) bird.y -= 40;
+			else if (gamble == 2) bird.y -= 65;
+		}
+		else CreateObstacle(&cactus);
+		spawnTimer = 0;
+	}
 }
 
-void Game::Draw(sf::RenderWindow& window) {
+void Game::UpdateSprite() {
+	bird.UpdateSprite();
+	dino.UpdateSprite();
+	for (auto& cacti : cactus) cacti.UpdateSprite();
+}
+
+void Game::Draw() {
+	UpdateSprite();
+
 	// World
-	for (auto& cloud : clouds) cloud.Draw(window);
-	for (auto& ground : grounds) ground.Draw(window);
-	for (auto& object : objects) object.Draw(window);
-	bird.Draw(window);
-	dino.Draw(window);
+	for (auto& cloud : clouds) Renderer::DrawSprite(&cloud);
+	for (auto& ground : grounds) Renderer::DrawSprite(&ground);
+	for (auto& cacti : cactus) Renderer::DrawSprite(&cacti.sprite);
+	Renderer::DrawSprite(&bird.sprite);
+	Renderer::DrawSprite(&dino.sprite);
 
 	// UI
 	double padding = 10;
 	text.setScale(1.5, 1.5);
 	text.setString("HI " + std::to_string((int)highScore) + ' ' + std::to_string((int)score));
 	text.setPosition(V_WIDTH - text.getGlobalBounds().width - padding, padding);
-	window.draw(text);
+	Renderer::window->draw(text);
 
 	std::string ui = "Jump [Up Arrow | Space]\nDuck [Down Arrow]\nRestart [Enter]\nQuit [Escape]";
 	text.setScale(1, 1);
 	text.setString(ui);
 	text.setPosition(10, 10);
-	window.draw(text);
+	Renderer::window->draw(text);
 }

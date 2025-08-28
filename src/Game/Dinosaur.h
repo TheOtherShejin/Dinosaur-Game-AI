@@ -1,7 +1,7 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
-#include "Context.h"
+#include "../Context.h"
 #include "GameObject.h"`
 
 enum Action {
@@ -11,13 +11,13 @@ enum Action {
 
 class Dinosaur : public GameObject {
 private:
-	AnimatedSprite sprite;
 	double jumpVel, gravity;
 	std::vector<BoundingBox> runningBbox, duckBbox, jumpBbox, deadBbox;
 
 	void Jump();
 	void Duck();
 public:
+	AnimatedSprite sprite;
 	double yVel;
 	bool onGround = true;
 	bool isAlive = true;
@@ -25,7 +25,7 @@ public:
 
 	Dinosaur();
 	void Restart();
-	void Update(double dt) override;
 	void Input(Action action);
-	void Draw(sf::RenderWindow& window) override;
+	void Update(double dt) override;
+	void UpdateSprite() override;
 };

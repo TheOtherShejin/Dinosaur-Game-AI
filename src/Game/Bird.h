@@ -9,5 +9,5 @@ public:
 
 	Bird();
 	void Update(double dt) override;
-	void Draw(sf::RenderWindow& window) override;
+	void UpdateSprite() override;
 };

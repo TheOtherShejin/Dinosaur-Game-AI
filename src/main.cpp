@@ -1,5 +1,5 @@
 #include <iostream>
-#include "Game.h"
+#include "Game/Game.h"
 
 /*
 
@@ -21,6 +21,8 @@ int main() {
 	sf::View view(sf::FloatRect(0, 0, V_WIDTH, V_HEIGHT));
 	window.setView(view);
 
+	Renderer::window = &window;
+
 	Game game;
 	double dt = 1.0 / FPS;
 	while (window.isOpen()) {
@@ -35,9 +37,9 @@ int main() {
 	
 		game.Update(dt);
 
-		window.clear(sf::Color::White);
-		game.Draw(window);
-		window.display();
+		Renderer::Clear();
+		game.Draw();
+		Renderer::Display();
 	}
 
 	return 0;

@@ -46,7 +46,6 @@ void Cactus::Update(double dt) {
 	aabb.x = x+3;
 }
 
-void Cactus::Draw(sf::RenderWindow& window) {
+void Cactus::UpdateSprite() {
 	sprite.SetPosition(x, y);
-	sprite.Draw(window);
 }

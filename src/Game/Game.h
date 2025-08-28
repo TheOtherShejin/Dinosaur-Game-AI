@@ -1,17 +1,25 @@
 #pragma once
 
-#include "Context.h"
+#include "../Context.h"
+#include "../Engine/Random.h"
 #include "Dinosaur.h"
 #include "Cactus.h"
-#include "Random.h"
 #include "Bird.h"
+#include "../Engine/Renderer.h"
 
 class Game {
 private:
-	void CreateObstacle(std::vector<Cactus>* objects);
-
 	int spawnTimer = 0;
 	double spawnTime = INITIAL_SPAWN_TIME;
+
+	void CreateObstacle(std::vector<Cactus>* objects);
+
+	void UpdatePosition(double dt);
+	void HandleCollision();
+	void SpawnObstacle();
+
+
+	void UpdateSprite();
 public:
 	Dinosaur dino;
 	Bird bird;
@@ -19,7 +27,7 @@ public:
 	double score = 0, highScore = 0;
 	sf::Text text;
 	sf::Font font;
-	std::vector<Cactus> objects;
+	std::vector<Cactus> cactus;
 	std::vector<StaticSprite> grounds;
 	std::vector<StaticSprite> clouds;
 
@@ -27,5 +35,5 @@ public:
 	void Restart();
 	void Input(sf::Event& event);
 	void Update(double dt);
-	void Draw(sf::RenderWindow& window);
+	void Draw();
 };

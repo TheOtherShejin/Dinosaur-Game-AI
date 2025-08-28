@@ -19,9 +19,6 @@ StaticSprite::StaticSprite() {}
 StaticSprite::StaticSprite(BoundingBox bbox) {
 	sprite = sf::Sprite(spritesheet, bbox);
 }
-void StaticSprite::Draw(sf::RenderWindow& window) {
-	window.draw(sprite);
-}
 
 AnimatedSprite::AnimatedSprite() {}
 AnimatedSprite::AnimatedSprite(std::vector<BoundingBox> bboxes, int framePeriod)
@@ -35,7 +32,4 @@ void AnimatedSprite::Tick() {
 		sprite.setTextureRect(bboxes[currentBbox]);
 		tick = 0;
 	}
-}
-void AnimatedSprite::Draw(sf::RenderWindow& window) {
-	window.draw(sprite);
 }

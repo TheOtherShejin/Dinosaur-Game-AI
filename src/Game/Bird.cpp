@@ -15,8 +15,7 @@ void Bird::Update(double dt) {
 	aabb.x = x+8;
 	aabb.y = y+10;
 }
-void Bird::Draw(sf::RenderWindow& window) {
+void Bird::UpdateSprite() {
 	sprite.Tick();
 	sprite.SetPosition(x, y);
-	sprite.Draw(window);
 }
